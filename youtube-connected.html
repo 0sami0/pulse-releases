@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube Studio Connected ? PULSE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #09090b;
+      color: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: #121212;
+      border: 1px solid #242424;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(30, 215, 96, 0.14);
+      border: 1px solid rgba(30, 215, 96, 0.4);
+      color: #1ED760;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .badge.err {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+    h1 { font-size: 21px; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.02em; }
+    p { font-size: 13px; color: #a1a1aa; line-height: 1.6; margin: 0 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 11px 26px;
+      border-radius: 999px;
+      background: #1ED760;
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { background: #3be477; transform: scale(1.02); }
+    .hint { margin-top: 16px; font-size: 11px; color: #71717a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="badge" class="badge">?</div>
+    <h1 id="title">YouTube Studio Connected!</h1>
+    <p id="msg">Your read-only YouTube Studio access is linked. Returning to PULSE to sync your Shorts retention analytics...</p>
+    <a id="btn" class="btn" href="retentionlab://youtube-connected">Open PULSE Retention Studio</a>
+    <div class="hint" id="hint">You can close this browser tab once PULSE opens.</div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get("error");
+    const channel = params.get("channel") || "";
+    const id = params.get("id") || "";
+    if (err) {
+      document.getElementById("badge").className = "badge err";
+      document.getElementById("badge").textContent = "!";
+      document.getElementById("title").textContent = "Could Not Link YouTube Studio";
+      document.getElementById("msg").textContent = err;
+      document.getElementById("btn").style.display = "none";
+      document.getElementById("hint").textContent = "Close this tab and try again inside PULSE.";
+    } else {
+      const chText = channel ? `Linked ${channel} successfully. ` : "";
+      document.getElementById("msg").textContent = chText + "Returning to PULSE to sync your Shorts retention analytics...";
+      const q = new URLSearchParams();
+      if (channel) q.set("channel", channel);
+      if (id) q.set("id", id);
+      const deepLink = "retentionlab://youtube-connected" + (q.toString() ? "?" + q.toString() : "");
+      document.getElementById("btn").href = deepLink;
+      setTimeout(() => { window.location.href = deepLink; }, 350);
+    }
+  </script>
+</body>
+</html>
