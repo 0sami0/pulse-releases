@@ -57,25 +57,25 @@
       font-weight: 800;
       font-size: 13px;
       text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { background: #3be477; transform: scale(1.02); }
+    .btn:hover { background: #3be477; }
     .hint { margin-top: 16px; font-size: 11px; color: #71717a; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div id="badge" class="badge">?</div>
+    <div id="badge" class="badge">&#10003;</div>
     <h1 id="title">YouTube Studio Connected!</h1>
-    <p id="msg">Your read-only YouTube Studio access is linked. Returning to PULSE to sync your Shorts retention analytics...</p>
+    <p id="msg">Your read-only YouTube Studio analytics are synced. Returning to PULSE...</p>
     <a id="btn" class="btn" href="retentionlab://youtube-connected">Open PULSE Retention Studio</a>
-    <div class="hint" id="hint">You can close this browser tab once PULSE opens.</div>
+    <div class="hint" id="hint">You can close this browser tab anytime.</div>
   </div>
   <script>
     const params = new URLSearchParams(window.location.search);
     const err = params.get("error");
     const channel = params.get("channel") || "";
     const id = params.get("id") || "";
+    const synced = params.get("synced") || "";
     if (err) {
       document.getElementById("badge").className = "badge err";
       document.getElementById("badge").textContent = "!";
@@ -84,8 +84,9 @@
       document.getElementById("btn").style.display = "none";
       document.getElementById("hint").textContent = "Close this tab and try again inside PULSE.";
     } else {
-      const chText = channel ? `Linked ${channel} successfully. ` : "";
-      document.getElementById("msg").textContent = chText + "Returning to PULSE to sync your Shorts retention analytics...";
+      const chText = channel ? `Connected ${channel}` : "Connected your channel";
+      const sText = synced ? ` and synced ${synced} Shorts` : "";
+      document.getElementById("msg").textContent = `${chText}${sText} successfully. Returning to PULSE...`;
       const q = new URLSearchParams();
       if (channel) q.set("channel", channel);
       if (id) q.set("id", id);
