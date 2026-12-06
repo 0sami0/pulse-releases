@@ -1,0 +1,68 @@
+name: Watch yt-dlp Releases
+
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-ytdlp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check latest yt-dlp release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const current = fs.readFileSync('ytdlp_version.txt', 'utf8').trim();
+            const res = await fetch('https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest', {
+              headers: { 'User-Agent': 'pulse-ytdlp-watcher' }
+            });
+            if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+            const rel = await res.json();
+            const latest = String(rel.tag_name || '').trim();
+            console.log(`Bundled: ${current} | Latest: ${latest}`);
+
+            if (!latest || latest === current) {
+              console.log('yt-dlp is up to date.');
+              return;
+            }
+
+            const title = `New yt-dlp release: ${latest} (bundled: ${current})`;
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50
+            });
+            if (openIssues.some(i => i.title === title)) {
+              console.log('Alert issue already open.');
+              return;
+            }
+
+            const body = [
+              `A new **yt-dlp** version (**${latest}**) is out (PULSE currently bundles **${current}**).`,
+              ``,
+              `### Quick Update & Store Rebuild (PowerShell)`,
+              '```powershell',
+              `cd "C:\\Users\\sami\\Desktop\\app\\ai analysis\\desktop_app"`,
+              `Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "src-tauri\\bin\\yt-dlp.exe"`,
+              `# Bump version in package.json, tauri.conf.json, Cargo.toml, then:`,
+              `.\\build-msix.ps1 -Store`,
+              '```',
+              ``,
+              `Then upload the new \`msix_out\\PULSE_<ver>_x64_store.msix\` in Partner Center, and update \`ytdlp_version.txt\` to \`${latest}\` and close this issue.`
+            ].join('\n');
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body
+            });
