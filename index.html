@@ -729,6 +729,48 @@
       person_profiles: 'identified_only',
       session_recording: { maskAllInputs: true }
     });
+    // Auto-forward UTM / ?cid= campaign tags into Microsoft Store ?cid= links
+    (function () {
+      const q = new URLSearchParams(window.location.search);
+      const rawCid = q.get("cid");
+      const utmParts = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+        .map((k) => (q.get(k) || "").trim())
+        .filter(Boolean);
+      let refSlug = "";
+      if (!rawCid && utmParts.length === 0 && document.referrer) {
+        try {
+          const host = new URL(document.referrer).hostname.replace(/^www\./, "");
+          if (host && !host.includes("github.io")) refSlug = "ref_" + host;
+        } catch {}
+      }
+      const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+      const baseCid = clean(rawCid || utmParts.join("_") || refSlug);
+
+      document.querySelectorAll('a[href*="apps.microsoft.com"]').forEach((a) => {
+        const loc = a.classList.contains("nav-cta")
+          ? "navbar"
+          : a.closest(".final-cta")
+          ? "final_cta"
+          : a.closest("#earn")
+          ? "earn_section"
+          : "hero";
+        const ms_store_cid = (baseCid ? `${baseCid}_${loc}` : `landing_${loc}`).slice(0, 100);
+        try {
+          const u = new URL(a.href);
+          u.searchParams.set("cid", ms_store_cid);
+          a.href = u.toString();
+        } catch {}
+        a.dataset.cid = ms_store_cid;
+        a.addEventListener("click", () => {
+          if (window.posthog) {
+            window.posthog.capture("landing_store_cta_clicked", {
+              location: loc,
+              cid: ms_store_cid,
+            });
+          }
+        });
+      });
+    })();
   </script>
 </head>
 <body>
@@ -1177,12 +1219,7 @@
         if (window.posthog) window.posthog.capture("landing_simulator_tab_clicked", { tab: t.dataset.tab });
       });
     });
-    document.querySelectorAll('a[href*="apps.microsoft.com"]').forEach((a) => {
-      a.addEventListener("click", () => {
-        const loc = a.classList.contains("nav-cta") ? "navbar" : (a.closest(".final-cta") ? "final_cta" : (a.closest("#earn") ? "earn_section" : "hero"));
-        if (window.posthog) window.posthog.capture("landing_store_cta_clicked", { location: loc });
-      });
-    });
+
     const seenSections = new Set();
     const secIo = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
