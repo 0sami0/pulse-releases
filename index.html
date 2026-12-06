@@ -1,160 +1,1167 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PULSE — Pre-Upload Retention Studio for Shorts</title>
+  <title>PULSE ? Audit Your Shorts Retention Before You Upload</title>
+  <meta name="description" content="Benchmark your YouTube Shorts, Reels, and TikToks before publishing. Spot retention dips second-by-second, export markers to Premiere/Resolve/Final Cut, and earn $0.05 per audit with custom niche models." />
   <style>
-    :root { --bg: #07080b; --card: #121212; --border: #242424; --green: #1ED760; --muted: #a7a7a7; }
+    :root {
+      --bg: #06070a;
+      --bg-elev: #0f1117;
+      --card: #12141b;
+      --card-hi: #181b24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(30, 215, 96, 0.35);
+      --green: #1ED760;
+      --green-hi: #3be477;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --blue: #3b82f6;
+      --text: #ffffff;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; letter-spacing: -0.02em; }
-    .dot { width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #000; display: grid; place-items: center; font-weight: 900; }
-    nav a { color: var(--muted); text-decoration: none; font-size: 13px; margin-left: 20px; font-weight: 600; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient studio backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 480px at 50% -80px, rgba(30, 215, 96, 0.14), transparent 70%),
+        radial-gradient(600px 400px at 85% 32%, rgba(30, 215, 96, 0.06), transparent 70%),
+        radial-gradient(500px 400px at 10% 72%, rgba(59, 130, 246, 0.06), transparent 70%);
+    }
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent 85%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent 85%);
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+    /* Sticky Navbar */
+    .nav-shell {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 7, 10, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #000;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(30, 215, 96, 0.4);
+    }
+    nav { display: flex; align-items: center; gap: 22px; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
     nav a:hover { color: #fff; }
-    .hero { text-align: center; padding: 68px 12px 44px; }
-    .badge { display: inline-block; background: rgba(30, 215, 96, 0.12); color: var(--green); border: 1px solid rgba(30, 215, 96, 0.35); padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 20px; }
-    h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; max-width: 780px; margin: 0 auto 18px; }
-    .sub { color: var(--muted); font-size: 16px; max-width: 620px; margin: 0 auto 32px; }
-    .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--green); color: #000; font-weight: 800; font-size: 15px; padding: 15px 30px; border-radius: 999px; text-decoration: none; transition: transform .15s ease, background .15s ease; }
-    .cta:hover { background: #3be477; transform: translateY(-1px); }
-    .note { margin: 16px auto 0; max-width: 520px; font-size: 12px; color: #8c8c8c; background: var(--card); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 48px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #fff; }
-    .card p { font-size: 13px; color: var(--muted); }
-    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #727272; }
-    footer a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+    .nav-cta {
+      background: var(--green);
+      color: #000 !important;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800 !important;
+      font-size: 12.5px !important;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .nav-cta:hover { background: var(--green-hi); transform: translateY(-1px); }
+
+    @media (max-width: 720px) {
+      nav a.hide-sm { display: none; }
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 64px 0 36px;
+    }
+    .store-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(30, 215, 96, 0.1);
+      border: 1px solid rgba(30, 215, 96, 0.32);
+      color: var(--green);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(30, 215, 96, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(30, 215, 96, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(30, 215, 96, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(30, 215, 96, 0); }
+    }
+
+    h1 {
+      font-size: clamp(34px, 5.4vw, 58px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.07;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+    h1 .hl {
+      background: linear-gradient(95deg, #ffffff 10%, #1ED760 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 17.5px);
+      max-width: 650px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green);
+      color: #000;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 12px 32px rgba(30, 215, 96, 0.25);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cta-primary:hover {
+      background: var(--green-hi);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(30, 215, 96, 0.35);
+    }
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .cta-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 26px;
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 6px; }
+    .trust-strip b { color: #fff; }
+
+    /* Interactive 3-Tab Studio Simulator */
+    .sim-wrap {
+      margin: 42px auto 0;
+      max-width: 960px;
+      background: linear-gradient(180deg, #141720 0%, #0d0f14 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 60px rgba(30, 215, 96, 0.07);
+    }
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.45);
+      border-bottom: 1px solid var(--border);
+    }
+    .win-dots { display: flex; gap: 7px; align-items: center; }
+    .win-dots span { width: 10px; height: 10px; border-radius: 50%; background: #2c313d; }
+    .win-dots span:first-child { background: #ef4444; opacity: 0.75; }
+    .win-dots span:nth-child(2) { background: #f59e0b; opacity: 0.75; }
+    .win-dots span:nth-child(3) { background: #1ED760; opacity: 0.8; }
+
+    .sim-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sim-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sim-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+    .sim-tab.active {
+      background: rgba(30, 215, 96, 0.14);
+      border-color: rgba(30, 215, 96, 0.45);
+      color: var(--green);
+    }
+
+    .sim-body { padding: 24px; text-align: left; min-height: 360px; }
+    .sim-panel { display: none; animation: fadeSlide 0.35s ease; }
+    .sim-panel.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tab 1: Audit Simulator */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .audit-grid { grid-template-columns: 1fr; }
+    }
+    .short-mock {
+      position: relative;
+      background: linear-gradient(160deg, #1b2436 0%, #0d1018 55%, #11241a 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      min-height: 295px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      box-shadow: 0 0 16px 3px rgba(30, 215, 96, 0.55);
+      animation: scanSweep 3.2s ease-in-out infinite;
+    }
+    @keyframes scanSweep {
+      0%, 100% { top: 14%; opacity: 0.9; }
+      50% { top: 82%; opacity: 0.95; }
+    }
+    .mock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 4px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .mock-caption {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+    }
+    .mock-caption span { color: var(--green); }
+    .mock-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mock-bar-fill {
+      height: 100%;
+      width: 45%;
+      background: var(--green);
+      animation: playProg 5s linear infinite;
+    }
+    @keyframes playProg {
+      0% { width: 8%; }
+      100% { width: 100%; }
+    }
+
+    .audit-right { display: flex; flex-direction: column; gap: 14px; justify-content: space-between; }
+    .score-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .score-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    .sc-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .sc-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .sc-val { font-size: 20px; font-weight: 900; margin-top: 2px; }
+    .sc-val.g { color: var(--green); }
+    .sc-val.a { color: var(--amber); }
+
+    .wave-box {
+      background: #090b10;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .wave-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wave-line {
+      stroke-dasharray: 700;
+      stroke-dashoffset: 700;
+      animation: drawWave 2.2s ease forwards;
+    }
+    @keyframes drawWave {
+      to { stroke-dashoffset: 0; }
+    }
+    .export-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dip-alert {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .nle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nle-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e5e7eb;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Tab 2: Script Hook Lab Simulator */
+    .hook-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .hook-row {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hook-row.top { border-color: rgba(30, 215, 96, 0.45); background: rgba(30, 215, 96, 0.06); }
+    .hook-txt { font-size: 13px; font-weight: 600; color: #f3f4f6; max-width: 620px; }
+    .hook-badge { font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; }
+    .hook-badge.pass { background: rgba(30, 215, 96, 0.16); color: var(--green); }
+    .hook-badge.mid { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+    .hook-badge.risk { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+
+    /* Tab 3: Train & Earn Simulator */
+    .earn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .earn-grid { grid-template-columns: 1fr; }
+    }
+    .earn-step {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .earn-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green);
+      background: rgba(30, 215, 96, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .earn-step h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .earn-step p { font-size: 12.5px; color: var(--muted); }
+    .earn-ticker {
+      margin-top: 16px;
+      background: rgba(30, 215, 96, 0.08);
+      border: 1px solid rgba(30, 215, 96, 0.3);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    /* Section Headings */
+    .sec { padding: 76px 0 0; }
+    .sec-head { text-align: center; margin-bottom: 34px; }
+    .sec-eyebrow {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(25px, 3.6vw, 36px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .sec-head p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hi);
+    }
+    .feat-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(30, 215, 96, 0.12);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .feat-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .feat-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Creator-Friendly Benchmark Section */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .bench-grid { grid-template-columns: 1fr; }
+    }
+    .bench-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .bench-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .bench-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      height: 11px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bar-fill.pulse { background: linear-gradient(90deg, #16a34a, #1ED760); }
+    .bar-fill.gpt { background: #475569; }
+    .bar-fill.gem { background: #2563eb; }
+
+    .vs-banner {
+      margin-top: 16px;
+      background: linear-gradient(135deg, rgba(30,215,96,0.09) 0%, rgba(18,20,27,0.95) 60%);
+      border: 1px solid rgba(30, 215, 96, 0.28);
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .vs-banner { grid-template-columns: 1fr; }
+    }
+    .vs-banner h3 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+    .vs-banner p { font-size: 13.5px; color: var(--muted); }
+    .vs-pills { display: flex; flex-direction: column; gap: 8px; }
+    .vs-pill {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vs-pill b.g { color: var(--green); }
+
+    /* Earn Money Banner */
+    .royalty-box {
+      background: linear-gradient(145deg, #131a16 0%, #101218 100%);
+      border: 1px solid rgba(30, 215, 96, 0.3);
+      border-radius: 22px;
+      padding: 34px 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .royalty-box { grid-template-columns: 1fr; }
+    }
+    .royalty-box h2 { font-size: clamp(23px, 3vw, 30px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .royalty-box p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .royalty-points { display: flex; flex-direction: column; gap: 10px; }
+    .rp-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .rp-item b { color: var(--green); }
+
+    /* Pricing Grid */
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .price-card.pop {
+      background: linear-gradient(180deg, rgba(30,215,96,0.1) 0%, var(--card) 100%);
+      border-color: rgba(30, 215, 96, 0.55);
+    }
+    .p-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #000;
+      background: var(--green);
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .p-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .p-amt { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; margin: 4px 0; }
+    .p-audits { font-size: 13px; font-weight: 700; color: var(--green); }
+    .p-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* Final CTA */
+    .final-cta {
+      margin-top: 76px;
+      text-align: center;
+      padding: 46px 24px;
+      background: radial-gradient(600px 260px at 50% 0%, rgba(30,215,96,0.14), transparent 70%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+    }
+    .final-cta h2 { font-size: clamp(24px, 3.6vw, 34px); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .final-cta p { color: var(--muted); font-size: 14.5px; max-width: 540px; margin: 0 auto 24px; }
+
+    footer {
+      max-width: 1080px;
+      margin: 56px auto 0;
+      padding: 24px 22px 42px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+    footer a { color: var(--muted); text-decoration: none; margin-left: 18px; }
     footer a:hover { color: #fff; }
-
-    
-
-    
-    /* BENCH_CSS_START */
-    .bench-wrap { margin-top: 58px; }
-    .bench-head { text-align: center; margin-bottom: 26px; }
-    .bench-head h2 { font-size: clamp(22px, 3.2vw, 30px); font-weight: 900; letter-spacing: -0.025em; margin-bottom: 8px; }
-    .bench-head p { color: var(--muted); font-size: 14px; max-width: 650px; margin: 0 auto; }
-    .aa-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .aa-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px 14px; }
-    .aa-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #f8fafc; margin-bottom: 3px; }
-    .aa-sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
-    .aa-sub { font-size: 11.5px; color: #7e8594; margin-bottom: 12px; }
-    .scatter-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 22px 16px; }
-    .scatter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-    .scatter-top h3 { font-size: 16px; font-weight: 800; color: #f8fafc; margin-bottom: 2px; }
-    .scatter-top p { font-size: 12px; color: #7e8594; }
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #cbd5e1; align-items: center; }
-    .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-    .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .bench-note { margin-top: 12px; font-size: 11.5px; color: #6e7482; line-height: 1.55; text-align: center; }
-    /* BENCH_CSS_END */
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="ambient-bg"></div>
+  <div class="grid-bg"></div>
+
+  <div class="nav-shell">
     <header>
-      <div class="brand"><div class="dot">P</div> PULSE</div>
+      <a class="brand" href="#">
+        <span class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </span>
+        PULSE
+      </a>
       <nav>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
-        <a href="mailto:shilali003@gmail.com">Support</a>
+        <a class="hide-sm" href="#demo">Studio Demo</a>
+        <a class="hide-sm" href="#benchmark">Why PULSE</a>
+        <a class="hide-sm" href="#earn">Train &amp; Earn</a>
+        <a class="hide-sm" href="#pricing">Pricing</a>
+        <a class="nav-cta" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X" target="_blank" rel="noreferrer">Microsoft Store</a>
       </nav>
     </header>
-
-    <section class="hero">
-      <div class="badge">Windows Desktop Studio &bull; 3 Free Trial Audits Included</div>
-      <h1>Audit Your Shorts Retention Before You Hit Upload.</h1>
-      <p class="sub">
-        Benchmark your Opening Hook, Body, and Payoff against proven winners in your niche. Spot attention dips second-by-second and export markers straight to Premiere Pro, DaVinci Resolve, or Final Cut.
-      </p>
-      <a class="cta" href="https://github.com/0sami0/pulse-releases/releases/latest">
-        Download PULSE for Windows (.exe)
-      </a>
-      <div class="note">
-        <strong>Beta Install Note:</strong> Because PULSE is an independent release, Windows SmartScreen may show <em>"Windows protected your PC"</em> on first run. Click <strong>More info &rarr; Run anyway</strong>.
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <h3>Hook, Body &amp; Payoff Audit</h3>
-        <p>Scores visual pacing, audio energy, and opening dialogue scene-by-scene against niche benchmarks.</p>
-      </div>
-      <div class="card">
-        <h3>One-Click NLE Markers</h3>
-        <p>Exports exact retention dip timestamps as <code>.edl</code> (Premiere / Resolve) or <code>.fcpxml</code> (Final Cut).</p>
-      </div>
-      <div class="card">
-        <h3>Script Hook Lab</h3>
-        <p>Rank up to 10 opening hook lines before you even record, calibrated to your target niche.</p>
-      </div>
-      <div class="card">
-        <h3>Custom Niche Brains</h3>
-        <p>Train private or marketplace Brains on outlier Shorts in your niche and earn $50 RPM royalties.</p>
-      </div>
-    </section>
-
-
-
-
-
-<!-- BENCHMARK_START -->
-    <section class="bench-wrap">
-      <div class="bench-head">
-        <h2>Niche-Calibrated AI vs. Generalist Frontier Models</h2>
-        <p>Head-to-head Shorts retention benchmark across 6 creator niches. PULSE V5 evaluates continuous 16 FPS video, audio, and narrative arcs strictly Out-Of-Fold.</p>
-      </div>
-
-      <div class="aa-row">
-        <div class="aa-card">
-          <div class="aa-title"><span class="aa-sq" style="background:#1ED760"></span> Prediction Accuracy</div>
-          <div class="aa-sub">Winner vs. Flop classification &#183; Higher is better</div>
-          <svg viewBox="0 0 316 182" style="width:100%;height:auto;display:block"><line x1="10" y1="107.5" x2="306" y2="107.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="79.0" x2="306" y2="79.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="50.5" x2="306" y2="50.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="22.0" x2="306" y2="22.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="136" x2="306" y2="136" stroke="#2f3545" stroke-width="1" /><rect x="38.8" y="37.8" width="38" height="98.2" rx="5" fill="#1ED760" stroke="#86efac" stroke-width="1.5" /><text x="57.8" y="31.8" text-anchor="middle" fill="#1ED760" font-size="11" font-weight="800">71.7%</text><text x="57.8" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">PULSE V5</text><text x="57.8" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">0.789 AUC</text><rect x="105.6" y="44.1" width="38" height="91.9" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="124.6" y="38.1" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">70.0%</text><text x="124.6" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6 Luna</text><text x="124.6" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">0.761 AUC</text><rect x="172.4" y="56.2" width="38" height="79.8" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="191.4" y="50.2" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">66.7%</text><text x="191.4" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6.1 Terra</text><text x="191.4" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">0.741 AUC</text><rect x="239.2" y="62.5" width="38" height="73.5" rx="5" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5" /><text x="258.2" y="56.5" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">65.0%</text><text x="258.2" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">Gemini 4 Hy</text><text x="258.2" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">0.711 AUC</text></svg>
-        </div>
-        <div class="aa-card">
-          <div class="aa-title"><span class="aa-sq" style="background:#f59e0b"></span> Time per Audit</div>
-          <div class="aa-sub">End-to-end latency (seconds) &#183; Lower is better</div>
-          <svg viewBox="0 0 316 182" style="width:100%;height:auto;display:block"><line x1="10" y1="107.5" x2="306" y2="107.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="79.0" x2="306" y2="79.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="50.5" x2="306" y2="50.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="22.0" x2="306" y2="22.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="136" x2="306" y2="136" stroke="#2f3545" stroke-width="1" /><rect x="38.8" y="123.3" width="38" height="12.7" rx="5" fill="#1ED760" stroke="#86efac" stroke-width="1.5" /><text x="57.8" y="117.3" text-anchor="middle" fill="#1ED760" font-size="11" font-weight="800">2.5s</text><text x="57.8" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">PULSE V5</text><text x="57.8" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">Full Pipe</text><rect x="105.6" y="106.6" width="38" height="29.4" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="124.6" y="100.6" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">5.8s</text><text x="124.6" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6 Luna</text><text x="124.6" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">+STT</text><rect x="172.4" y="105.1" width="38" height="30.9" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="191.4" y="99.1" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">6.1s</text><text x="191.4" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6.1 Terra</text><text x="191.4" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">+STT</text><rect x="239.2" y="34.7" width="38" height="101.3" rx="5" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5" /><text x="258.2" y="28.7" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">20.0s</text><text x="258.2" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">Gemini 4 Hy</text><text x="258.2" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">1 FPS</text></svg>
-        </div>
-        <div class="aa-card">
-          <div class="aa-title"><span class="aa-sq" style="background:#ef4444"></span> End-to-End Cost / 1K</div>
-          <div class="aa-sub">Visual + audio/STT compute &#183; Lower is better</div>
-          <svg viewBox="0 0 316 182" style="width:100%;height:auto;display:block"><line x1="10" y1="107.5" x2="306" y2="107.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="79.0" x2="306" y2="79.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="50.5" x2="306" y2="50.5" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="22.0" x2="306" y2="22.0" stroke="#232733" stroke-dasharray="2,3" stroke-width="1" /><line x1="10" y1="136" x2="306" y2="136" stroke="#2f3545" stroke-width="1" /><rect x="38.8" y="129.2" width="38" height="6.8" rx="5" fill="#1ED760" stroke="#86efac" stroke-width="1.5" /><text x="57.8" y="123.2" text-anchor="middle" fill="#1ED760" font-size="11" font-weight="800">$0.50</text><text x="57.8" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">PULSE V5</text><text x="57.8" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">Full Pipe</text><rect x="105.6" y="110.5" width="38" height="25.5" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="124.6" y="104.5" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">$3.91</text><text x="124.6" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6 Luna</text><text x="124.6" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">+STT</text><rect x="172.4" y="101.7" width="38" height="34.3" rx="5" fill="#14161d" stroke="#64748b" stroke-width="1.5" /><text x="191.4" y="95.7" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">$5.26</text><text x="191.4" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPT-6.1 Terra</text><text x="191.4" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">+STT</text><rect x="239.2" y="32.9" width="38" height="103.1" rx="5" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5" /><text x="258.2" y="26.9" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">$15.83</text><text x="258.2" y="151" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">Gemini 4 Hy</text><text x="258.2" y="164" text-anchor="middle" fill="#7e8594" font-size="8.8">1 FPS</text></svg>
-        </div>
-      </div>
-
-      <div class="scatter-card">
-        <div class="scatter-top">
-          <div>
-            <h3>Accuracy vs. Cost per 1,000 Audits</h3>
-            <p>Full-pipeline accuracy plotted against total visual + audio processing cost (USD, Log Scale)</p>
-          </div>
-          <div class="legend">
-            <span class="leg-item"><span class="leg-dot" style="background:#1ED760"></span> PULSE V5</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#14161d;border:1.5px solid #94a3b8"></span> OpenAI (GPT-6)</span>
-            <span class="leg-item"><span class="leg-dot" style="background:#1d4ed8;border:1.5px solid #60a5fa"></span> Google (Gemini 4)</span>
-          </div>
-        </div>
-        <svg viewBox="0 0 860 330" style="width:100%;height:auto;display:block"><rect x="68" y="26" width="362.8" height="124.0" fill="rgba(30, 215, 96, 0.08)" rx="4" /><text x="80" y="46" fill="#1ED760" font-size="11" font-weight="700" opacity="0.9">Most attractive quadrant (High Accuracy &#183; Low Cost)</text><line x1="68" y1="256.3" x2="832" y2="256.3" stroke="#1f232e" stroke-dasharray="2,3" /><text x="58" y="260.3" text-anchor="end" fill="#7e8594" font-size="11">62%</text><line x1="68" y1="203.1" x2="832" y2="203.1" stroke="#1f232e" stroke-dasharray="2,3" /><text x="58" y="207.1" text-anchor="end" fill="#7e8594" font-size="11">65%</text><line x1="68" y1="150.0" x2="832" y2="150.0" stroke="#1f232e" stroke-dasharray="2,3" /><text x="58" y="154.0" text-anchor="end" fill="#7e8594" font-size="11">68%</text><line x1="68" y1="96.9" x2="832" y2="96.9" stroke="#1f232e" stroke-dasharray="2,3" /><text x="58" y="100.9" text-anchor="end" fill="#7e8594" font-size="11">71%</text><line x1="68" y1="43.7" x2="832" y2="43.7" stroke="#1f232e" stroke-dasharray="2,3" /><text x="58" y="47.7" text-anchor="end" fill="#7e8594" font-size="11">74%</text><line x1="92.6" y1="26" x2="92.6" y2="274" stroke="#191c25" /><text x="92.6" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$0.4</text><line x1="133.8" y1="26" x2="133.8" y2="274" stroke="#191c25" /><text x="133.8" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$0.5</text><line x1="220.5" y1="26" x2="220.5" y2="274" stroke="#191c25" /><text x="220.5" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$0.8</text><line x1="261.7" y1="26" x2="261.7" y2="274" stroke="#191c25" /><text x="261.7" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$1</text><line x1="336.5" y1="26" x2="336.5" y2="274" stroke="#191c25" /><text x="336.5" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$1.5</text><line x1="389.6" y1="26" x2="389.6" y2="274" stroke="#191c25" /><text x="389.6" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$2</text><line x1="464.4" y1="26" x2="464.4" y2="274" stroke="#191c25" /><text x="464.4" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$3</text><line x1="517.5" y1="26" x2="517.5" y2="274" stroke="#191c25" /><text x="517.5" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$4</text><line x1="592.3" y1="26" x2="592.3" y2="274" stroke="#191c25" /><text x="592.3" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$6</text><line x1="686.5" y1="26" x2="686.5" y2="274" stroke="#191c25" /><text x="686.5" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$10</text><line x1="773.2" y1="26" x2="773.2" y2="274" stroke="#191c25" /><text x="773.2" y="292" text-anchor="middle" fill="#7e8594" font-size="11">$16</text><line x1="68" y1="274" x2="832" y2="274" stroke="#33394a" stroke-width="1.2" /><line x1="68" y1="26" x2="68" y2="274" stroke="#33394a" stroke-width="1.2" /><text x="450.0" y="322" text-anchor="middle" fill="#9ca3af" font-size="12" font-weight="600">End-to-End Cost per 1,000 Audits (USD, Log Scale)</text><text x="18" y="150.0" text-anchor="middle" fill="#9ca3af" font-size="12" font-weight="600" transform="rotate(-90 18 150.0)">Prediction Accuracy (%)</text><polyline points="68,84.5 133.8,84.5 832,84.5" fill="none" stroke="#1ED760" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4,4" /><circle cx="133.8" cy="84.5" r="16" fill="rgba(30,215,96,0.18)" /><circle cx="133.8" cy="84.5" r="9" fill="#1ED760" stroke="#bbf7d0" stroke-width="2" /><text x="149.8" y="78.5" text-anchor="start" fill="#1ED760" font-size="12" font-weight="800">PULSE V5 (16 FPS + Timeline)</text><text x="149.8" y="92.5" text-anchor="start" fill="#7e8594" font-size="10.5">$0.50 &#183; 71.7% &#183; 0.789 AUC</text><circle cx="513.3" cy="114.6" r="7" fill="#14161d" stroke="#94a3b8" stroke-width="2" /><text x="513.3" y="86.6" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">GPT-6 Luna + STT</text><text x="513.3" y="100.6" text-anchor="middle" fill="#7e8594" font-size="10.5">$3.91 &#183; 70.0% &#183; 0.761 AUC</text><circle cx="568.0" cy="173.0" r="7" fill="#14161d" stroke="#94a3b8" stroke-width="2" /><text x="554.0" y="195.0" text-anchor="end" fill="#e2e8f0" font-size="12" font-weight="800">GPT-6.1 Terra + STT</text><text x="554.0" y="209.0" text-anchor="end" fill="#7e8594" font-size="10.5">$5.26 &#183; 66.7% &#183; 0.741 AUC</text><circle cx="771.3" cy="203.1" r="7" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2" /><text x="759.3" y="185.1" text-anchor="end" fill="#93c5fd" font-size="12" font-weight="800">Gemini 4 Hydrogen (1fps video)</text><text x="759.3" y="199.1" text-anchor="end" fill="#7e8594" font-size="10.5">$15.83 &#183; 65.0% &#183; 0.711 AUC</text></svg>
-      </div>
-
-      <p class="bench-note">
-        *Evaluated across 6 creator niches (History, Personal Finance, GTA 6, Tech/AI, Competitive FPS, Fitness; 49.4s avg Short length). PULSE V5 scored via strict zero-leakage Out-Of-Fold validation ($0.50 / 1K audits on Modal T4 GPU). Gemini 4 Hydrogen ingested native MP4 video+audio at 1 FPS ($1.50/$7.50 per 1M tokens = $15.83 / 1K). OpenAI GPT-6 Luna &amp; Terra do not ingest raw MP4 audio/video natively; end-to-end totals combine measured vision+text tokens ($0.21 &amp; $1.56 / 1K) and latencies (3.4s &amp; 3.7s) with OpenAI <code>gpt-transcribe</code> ($0.0045/min = $3.70 / 1K; 2.4s measured audio extract + STT) alongside 8 sampled keyframes.
-      </p>
-    </section>
-<!-- BENCHMARK_END -->
-
-    <footer>
-      <div>&copy; 2026 PULSE Retention Studio</div>
-      <div>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="terms.html">Terms of Service</a>
-        <a href="mailto:shilali003@gmail.com">shilali003@gmail.com</a>
-      </div>
-    </footer>
   </div>
+
+  <div class="wrap">
+    <!-- HERO -->
+    <section class="hero reveal">
+      <div class="store-pill">
+        <span class="pulse-dot"></span>
+        Official Windows App on Microsoft Store &bull; 3 Free Audits Included
+      </div>
+      <h1>Stop Guessing Which Short Will Pop. <span class="hl">Audit It First.</span></h1>
+      <p class="hero-sub">
+        Benchmark your unreleased Short against proven winners in your exact niche before uploading. Spot pacing drops second-by-second, export markers straight into your editor, or train custom models and earn every time creators use them.
+      </p>
+      <div class="cta-row">
+        <a class="cta-primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X" target="_blank" rel="noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1h10v10H1V1zm12 0h10v10H13V1zM1 13h10v10H1V13zm12 0h10v10H13V13z"/></svg>
+          Get PULSE on Microsoft Store
+        </a>
+        <a class="cta-secondary" href="#demo">
+          See How It Works &darr;
+        </a>
+      </div>
+      <div class="trust-strip">
+        <span><b>Multiple</b> Verified Niche Models</span>
+        <span>&bull;</span>
+        <span><b>~2.5s</b> Cloud GPU Audit</span>
+        <span>&bull;</span>
+        <span><b>16 FPS</b> Full Video + Audio AI</span>
+        <span>&bull;</span>
+        <span><b>$0.05</b> Earned Per Paid Community Audit</span>
+      </div>
+
+      <!-- INTERACTIVE 3-TAB STUDIO SIMULATOR -->
+      <div class="sim-wrap" id="demo">
+        <div class="sim-topbar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <div class="sim-tabs">
+            <button class="sim-tab active" data-tab="audit" type="button">1. Audit Your Cut</button>
+            <button class="sim-tab" data-tab="hooks" type="button">2. Script Hook Lab</button>
+            <button class="sim-tab" data-tab="earn" type="button">3. Train &amp; Earn</button>
+          </div>
+        </div>
+
+        <div class="sim-body">
+          <!-- TAB 1: AUDIT -->
+          <div class="sim-panel active" id="tab-audit">
+            <div class="audit-grid">
+              <div class="short-mock">
+                <div class="scan-beam"></div>
+                <div class="mock-tag">
+                  <span style="color:#1ED760;">&#9679;</span> Unreleased_Cut_v3.mp4
+                </div>
+                <div class="mock-caption">
+                  "Wait until you see<br/><span>this 0.5s frame cut</span>"
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;margin-bottom:5px;">
+                    <span>00:12.4</span><span>00:28.6</span>
+                  </div>
+                  <div class="mock-bar"><div class="mock-bar-fill"></div></div>
+                </div>
+              </div>
+
+              <div class="audit-right">
+                <div class="score-cards">
+                  <div class="sc-box">
+                    <div class="sc-lbl">Hook Score</div>
+                    <div class="sc-val g">74.2%</div>
+                  </div>
+                  <div class="sc-box">
+                    <div class="sc-lbl">Audio Energy</div>
+                    <div class="sc-val g">82.8%</div>
+                  </div>
+                  <div class="sc-box">
+                    <div class="sc-lbl">Visual Punch</div>
+                    <div class="sc-val a">41.5%</div>
+                  </div>
+                  <div class="sc-box">
+                    <div class="sc-lbl">Reach Forecast</div>
+                    <div class="sc-val g">1.45x</div>
+                  </div>
+                </div>
+
+                <div class="wave-box">
+                  <div class="wave-head">
+                    <span style="color:#fff;">Scene-by-Scene Attention Timeline</span>
+                    <span style="color:#9ca3af;font-size:11px;">Green = Above Niche Target &bull; Red = Drop Risk</span>
+                  </div>
+                  <svg viewBox="0 0 560 110" style="width:100%;height:auto;display:block;">
+                    <line x1="12" y1="54" x2="548" y2="54" stroke="#f43f5e" stroke-dasharray="4 4" stroke-width="1.3" opacity="0.7" />
+                    <text x="545" y="47" text-anchor="end" fill="#f87171" font-size="9.5" font-weight="700">Target 61%</text>
+                    <defs>
+                      <linearGradient id="simGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#1ED760" />
+                        <stop offset="48%" stop-color="#1ED760" />
+                        <stop offset="62%" stop-color="#f87171" />
+                        <stop offset="76%" stop-color="#1ED760" />
+                        <stop offset="100%" stop-color="#1ED760" />
+                      </linearGradient>
+                    </defs>
+                    <polyline class="wave-line" fill="none" stroke="url(#simGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                      points="18,32 76,26 134,36 192,30 250,42 308,78 366,84 424,44 482,34 540,28" />
+                    <circle cx="337" cy="81" r="5" fill="#f87171" stroke="#090b10" stroke-width="2" />
+                    <rect x="275" y="88" width="134" height="19" rx="5" fill="#1f1f1f" stroke="#f87171" stroke-width="0.8" />
+                    <text x="342" y="100.5" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700">12.0s?14.5s Weak Visual</text>
+                  </svg>
+                </div>
+
+                <div class="export-pills">
+                  <div class="dip-alert">Pinpointed fix: 12.0s &ndash; 14.5s (Add B-roll or zoom cut)</div>
+                  <div class="nle-group">
+                    <span class="nle-btn">Premiere (.xml)</span>
+                    <span class="nle-btn">Resolve (.edl)</span>
+                    <span class="nle-btn">Final Cut (.fcpxml)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SCRIPT HOOK LAB -->
+          <div class="sim-panel" id="tab-hooks">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="font-size:16px;font-weight:800;">Test Up to 10 Opening Hooks Before Filming</h3>
+                <p style="font-size:12.5px;color:var(--muted);">Includes 5 free daily hook checks &mdash; ranked directly against your target niche winners.</p>
+              </div>
+              <span style="font-size:11.5px;font-weight:800;color:var(--green);background:rgba(30,215,96,0.12);padding:5px 12px;border-radius:999px;">Niche Target: 62.2%</span>
+            </div>
+            <div class="hook-list">
+              <div class="hook-row top">
+                <div class="hook-txt">#1 &ldquo;I spent 30 days tracking every silent cut inside viral finance Shorts &mdash; here&rsquo;s the 1.5-second pattern nobody noticed.&rdquo;</div>
+                <span class="hook-badge pass">74.8% PASS TARGET</span>
+              </div>
+              <div class="hook-row">
+                <div class="hook-txt">#2 &ldquo;This simple money rule saves creators thousands every single year.&rdquo;</div>
+                <span class="hook-badge mid">60.4% BORDERLINE</span>
+              </div>
+              <div class="hook-row">
+                <div class="hook-txt">#3 &ldquo;Hey guys, today I want to talk about how to manage your budget better.&rdquo;</div>
+                <span class="hook-badge risk">43.1% HIGH SWIPE RISK</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: TRAIN & EARN -->
+          <div class="sim-panel" id="tab-earn">
+            <div>
+              <h3 style="font-size:16px;font-weight:800;">Build a Custom Niche Model &amp; Earn Every Time Creators Use It</h3>
+              <p style="font-size:12.5px;color:var(--muted);">No coding or ML knowledge required &mdash; just pick 2+ strong YouTube channels in a niche.</p>
+            </div>
+            <div class="earn-grid">
+              <div class="earn-step">
+                <span class="earn-num">Step 1</span>
+                <h4>Pick 2+ Outlier Channels</h4>
+                <p>Drop channel handles from any niche (Gaming, Finance, Documentary, Fitness). PULSE checks channel quality for free before you spend a credit.</p>
+              </div>
+              <div class="earn-step">
+                <span class="earn-num">Step 2</span>
+                <h4>Compile &amp; Verify</h4>
+                <p>PULSE trains on winners vs. flops in seconds. Models scoring 70%+ accuracy automatically qualify for the public Marketplace.</p>
+              </div>
+              <div class="earn-step">
+                <span class="earn-num">Step 3</span>
+                <h4>Earn $0.05 Per Audit</h4>
+                <p>Every paid community audit run on your public model adds $0.05 straight to your Creator Royalty balance. Cash out via PayPal or Wise at $100.</p>
+              </div>
+            </div>
+            <div class="earn-ticker">
+              <span><b style="color:var(--green);">&#10003; Verified Public Brain</b> &bull; Private models also supported for agencies &amp; solo channels</span>
+              <span style="font-weight:800;color:#fff;">$0.05 / Paid Audit &bull; $50 per 1,000 Audits</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="sec reveal">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Built For Short-Form Editors</div>
+        <h2>Everything You Need Before Hitting Publish</h2>
+        <p>Stop guessing why a Short stalled at 400 views. Fix weak openings and dead pacing spots while the project is still open in your timeline.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <h3>Hook, Body &amp; Payoff Breakdown</h3>
+          <p>Splits your video into Visual, Audio, and Dialogue scores so you know whether to fix the B-roll, the sound mix, or the script.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3>One-Click Timeline Markers</h3>
+          <p>Export weak-spot markers directly into Adobe Premiere Pro (.xml), DaVinci Resolve (.edl), and Final Cut Pro (.fcpxml).</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3>Script Hook Lab</h3>
+          <p>Compare up to 10 opening lines before you film so you record the winner on take one. Includes 5 free daily checks.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+          </div>
+          <h3>Train Niche Brains &amp; Earn</h3>
+          <p>Build custom retention models for your exact channel style &mdash; or publish verified models to earn $0.05 per paid community audit.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATOR-FRIENDLY AI BENCHMARK -->
+    <section class="sec reveal" id="benchmark">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Tested Against Frontier AI</div>
+        <h2>Why Niche-Trained AI Beats Generic Chatbots</h2>
+        <p>We tested PULSE head-to-head against GPT-6 and Gemini 4 on real Shorts across 6 niches (History, Personal Finance, GTA 6, Tech/AI, Competitive FPS, Fitness).</p>
+      </div>
+
+      <div class="bench-grid" id="bench-bars">
+        <div class="bench-card">
+          <h3>Predicting Winners vs. Flops</h3>
+          <div class="bench-sub">Accuracy on unseen creator Shorts &bull; Higher is better</div>
+
+          <div class="bar-row">
+            <div class="bar-top"><span>PULSE V5 (Niche-Trained)</span><span style="color:var(--green);">71.7%</span></div>
+            <div class="bar-track"><div class="bar-fill pulse" data-w="71.7%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>GPT-6 Luna</span><span style="color:var(--muted);">70.0%</span></div>
+            <div class="bar-track"><div class="bar-fill gpt" data-w="70.0%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>GPT-6.1 Terra</span><span style="color:var(--muted);">66.7%</span></div>
+            <div class="bar-track"><div class="bar-fill gpt" data-w="66.7%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>Gemini 4 Hydrogen</span><span style="color:var(--muted);">65.0%</span></div>
+            <div class="bar-track"><div class="bar-fill gem" data-w="65.0%"></div></div>
+          </div>
+        </div>
+
+        <div class="bench-card">
+          <h3>Speed While You Edit</h3>
+          <div class="bench-sub">Seconds per full audit &bull; Shorter is faster</div>
+
+          <div class="bar-row">
+            <div class="bar-top"><span>PULSE V5 (16 FPS + Timeline)</span><span style="color:var(--green);">~2.5s</span></div>
+            <div class="bar-track"><div class="bar-fill pulse" data-w="12.5%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>GPT-6 Luna (+ Transcript)</span><span style="color:var(--muted);">5.8s</span></div>
+            <div class="bar-track"><div class="bar-fill gpt" data-w="29%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>GPT-6.1 Terra (+ Transcript)</span><span style="color:var(--muted);">6.1s</span></div>
+            <div class="bar-track"><div class="bar-fill gpt" data-w="30.5%"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-top"><span>Gemini 4 Hydrogen (1 FPS Video)</span><span style="color:var(--muted);">20.0s</span></div>
+            <div class="bar-track"><div class="bar-fill gem" data-w="100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs-banner">
+        <div>
+          <h3>Why Generic Chatbots Miss Short-Form Retention</h3>
+          <p>General AI either looks at 8 still screenshots or watches 1 frame per second with generic advice. PULSE watches <b>16 frames every second + audio pacing + dialogue</b> calibrated specifically to what wins in your niche.</p>
+        </div>
+        <div class="vs-pills">
+          <div class="vs-pill"><span>Personal Finance Shorts Accuracy</span><b class="g">90% vs. 30% Gemini 4</b></div>
+          <div class="vs-pill"><span>Visual Pacing Resolution</span><b class="g">16 FPS (vs. 1 FPS / Stills)</b></div>
+          <div class="vs-pill"><span>Direct Editor Export</span><b class="g">.XML &bull; .EDL &bull; .FCPXML</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAIN & EARN -->
+    <section class="sec reveal" id="earn">
+      <div class="royalty-box">
+        <div>
+          <div class="sec-eyebrow">Creator Model Marketplace</div>
+          <h2>Turn Your Niche Knowledge Into Ongoing Royalties</h2>
+          <p>Notice a winning editing pattern in a specific Shorts niche? Train a custom Brain on 2+ top channels. If it clears 70% validation accuracy, you can publish it to the Marketplace and earn every time another creator runs a paid audit with it.</p>
+          <a class="cta-primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X" target="_blank" rel="noreferrer" style="font-size:13.5px;padding:11px 22px;">
+            Start Training in PULSE &rarr;
+          </a>
+        </div>
+        <div class="royalty-points">
+          <div class="rp-item"><b>$0.05 per paid community audit</b> &mdash; equivalent to $50 per 1,000 community audits.</div>
+          <div class="rp-item"><b>Keep it private or go public</b> &mdash; private models stay exclusive to your studio.</div>
+          <div class="rp-item"><b>Real payouts</b> &mdash; cash out via PayPal or Wise once your balance reaches $100.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="sec reveal" id="pricing">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Simple Credit Packs</div>
+        <h2>Start Free. Top Up Only When You Need More.</h2>
+        <p>Every new account starts with 30 trial coupons (3 free full video audits) plus 5 free daily Script Hook Lab checks.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card">
+          <div>
+            <div class="p-name">Free Trial</div>
+            <div class="p-amt">$0</div>
+            <div class="p-audits">30 Trial Coupons (3 Audits)</div>
+          </div>
+          <div class="p-desc">Included free when you sign in &mdash; plus 5 free daily Script Hook checks every day.</div>
+        </div>
+        <div class="price-card">
+          <div>
+            <div class="p-name">Starter Pack</div>
+            <div class="p-amt">$12</div>
+            <div class="p-audits">500 Credits (50 Video Audits)</div>
+          </div>
+          <div class="p-desc">Ideal for weekly creators. One-time purchase &mdash; credits never expire.</div>
+        </div>
+        <div class="price-card pop">
+          <div>
+            <div class="p-tag" style="margin-bottom:8px;">Most Popular</div>
+            <div class="p-name">Creator Pack</div>
+            <div class="p-amt">$29</div>
+            <div class="p-audits">1,500 Credits (150 Video Audits)</div>
+          </div>
+          <div class="p-desc">Built for daily editors &amp; custom Brain builders. One-time purchase &mdash; never expires.</div>
+        </div>
+        <div class="price-card">
+          <div>
+            <div class="p-name">Agency Plan</div>
+            <div class="p-amt">$59<span style="font-size:14px;color:var(--muted);font-weight:700;">/mo</span></div>
+            <div class="p-audits">4,000 Credits/mo (400 Audits)</div>
+          </div>
+          <div class="p-desc">For teams &amp; multi-channel agencies. Unused monthly credits roll over while subscribed.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta reveal">
+      <h2>Ready to Audit Your Next Short?</h2>
+      <p>Download PULSE directly from the Microsoft Store &mdash; verified, Microsoft-signed, and ready in seconds with 3 free video audits.</p>
+      <a class="cta-primary" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X" target="_blank" rel="noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1h10v10H1V1zm12 0h10v10H13V1zM1 13h10v10H1V13zm12 0h10v10H13V13z"/></svg>
+        Get PULSE on Microsoft Store
+      </a>
+    </section>
+  </div>
+
+  <footer>
+    <div>&copy; 2026 PULSE Retention Studio</div>
+    <div>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:shilali003@gmail.com">Support</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal + animated benchmark bars
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          if (entry.target.id === "benchmark" || entry.target.querySelector("#bench-bars")) {
+            document.querySelectorAll(".bar-fill[data-w]").forEach((el) => {
+              el.style.width = el.getAttribute("data-w");
+            });
+          }
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    // Interactive 3-tab Studio Simulator
+    const tabs = Array.from(document.querySelectorAll(".sim-tab"));
+    const panels = {
+      audit: document.getElementById("tab-audit"),
+      hooks: document.getElementById("tab-hooks"),
+      earn: document.getElementById("tab-earn"),
+    };
+    const order = ["audit", "hooks", "earn"];
+    let idx = 0;
+    let userInteracted = false;
+
+    function activateTab(name) {
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+      Object.entries(panels).forEach(([k, p]) => p.classList.toggle("active", k === name));
+      // Replay waveform draw animation when switching back to audit
+      if (name === "audit") {
+        const wave = document.querySelector(".wave-line");
+        if (wave) {
+          wave.style.animation = "none";
+          void wave.getBoundingClientRect();
+          wave.style.animation = "";
+        }
+      }
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        userInteracted = true;
+        activateTab(t.dataset.tab);
+      });
+    });
+
+    setInterval(() => {
+      if (userInteracted) return;
+      idx = (idx + 1) % order.length;
+      activateTab(order[idx]);
+    }, 5500);
+  </script>
 </body>
 </html>
