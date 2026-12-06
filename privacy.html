@@ -23,6 +23,7 @@
   <ul>
     <li><strong>Account Information:</strong> Your email address and user ID when you sign in via Google OAuth or email/password (managed via Supabase Authentication).</li>
     <li><strong>Audit &amp; Model Data:</strong> Numeric embedding vectors, retention scores, timeline timestamps, and short hook transcripts generated when you audit a video or train a model.</li>
+    <li><strong>Product Analytics &amp; Diagnostics:</strong> Pseudonymous usage events, crash traces, and masked UI session diagnostics (via PostHog US Cloud) used to fix bugs and improve workflows. Uploaded videos, transcripts, and passwords are always masked or excluded.</li>
     <li><strong>Payment Metadata:</strong> Order IDs, purchased credit packs, and payout email addresses (PayPal/Wise) if you request creator royalty payouts.</li>
   </ul>
 
@@ -37,7 +38,7 @@
   <p>Credit purchases are processed securely by <strong>Gumroad</strong>. PULSE never collects or stores your credit card or banking numbers.</p>
 
   <h2>5. Third-Party Services</h2>
-  <p>PULSE relies on Supabase (authentication and database), Gumroad (checkout and billing), and cloud GPU infrastructure solely to deliver the service. We do not sell your personal data to third parties.</p>
+  <p>PULSE relies on Supabase (authentication and database), Gumroad (checkout and billing), cloud GPU infrastructure, and PostHog (masked product analytics) solely to deliver and improve the service. We do not sell your personal data to third parties.</p>
 
   <h2>6. Data Deletion &amp; Contact</h2>
   <p>You can delete your trained models inside the app at any time. To request full account deletion or ask privacy questions, email <a href="mailto:shilali003@gmail.com">shilali003@gmail.com</a>.</p>

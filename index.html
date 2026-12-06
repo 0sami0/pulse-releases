@@ -722,6 +722,14 @@
     footer a { color: var(--muted); text-decoration: none; margin-left: 18px; }
     footer a:hover { color: #fff; }
   </style>
+  <script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted loadToolbar get_property getSessionProperty createPersonProfile opt_in_capture opt_out_capture has_opted_in_capture has_opted_out_capture clear_opt_in_out_capture debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_wC5VijVtzPPYXf8Xmf2punn5YbWbsSdbcKHvvhTJNRap', {
+      api_host: 'https://us.i.posthog.com',
+      person_profiles: 'identified_only',
+      session_recording: { maskAllInputs: true }
+    });
+  </script>
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -1162,6 +1170,32 @@
       idx = (idx + 1) % order.length;
       activateTab(order[idx]);
     }, 5500);
+
+    // PostHog landing page funnel tracking
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        if (window.posthog) window.posthog.capture("landing_simulator_tab_clicked", { tab: t.dataset.tab });
+      });
+    });
+    document.querySelectorAll('a[href*="apps.microsoft.com"]').forEach((a) => {
+      a.addEventListener("click", () => {
+        const loc = a.classList.contains("nav-cta") ? "navbar" : (a.closest(".final-cta") ? "final_cta" : (a.closest("#earn") ? "earn_section" : "hero"));
+        if (window.posthog) window.posthog.capture("landing_store_cta_clicked", { location: loc });
+      });
+    });
+    const seenSections = new Set();
+    const secIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && e.target.id && !seenSections.has(e.target.id)) {
+          seenSections.add(e.target.id);
+          if (window.posthog) window.posthog.capture("landing_section_viewed", { section: e.target.id });
+        }
+      });
+    }, { threshold: 0.25 });
+    ["demo", "benchmark", "earn", "pricing"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) secIo.observe(el);
+    });
   </script>
 </body>
 </html>
