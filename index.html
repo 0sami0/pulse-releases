@@ -771,6 +771,11 @@
         });
       });
     })();
+    document.querySelectorAll('a[href*="0sami0/pulse-open"]').forEach((a) => {
+      a.addEventListener("click", () => {
+        if (window.posthog) window.posthog.capture("landing_open_source_clicked");
+      });
+    });
   </script>
 </head>
 <body>
@@ -790,6 +795,7 @@
         <a class="hide-sm" href="#benchmark">Why PULSE</a>
         <a class="hide-sm" href="#earn">Train &amp; Earn</a>
         <a class="hide-sm" href="#pricing">Pricing</a>
+        <a class="hide-sm" href="https://github.com/0sami0/pulse-open" target="_blank" rel="noreferrer">Open Source</a>
         <a class="nav-cta" href="https://apps.microsoft.com/detail/9N23KB7XBZ5X" target="_blank" rel="noreferrer">Microsoft Store</a>
       </nav>
     </header>
@@ -1139,6 +1145,35 @@
       </div>
     </section>
 
+    <!-- OPEN SOURCE & DEVELOPER API -->
+    <section class="sec reveal" id="developers">
+      <div class="bench-grid">
+        <div class="bench-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div class="sec-eyebrow">Developer API</div>
+            <h3 style="margin-bottom:6px;">Automate Audits From Any Pipeline</h3>
+            <p style="font-size:13.5px;color:var(--muted);">Generate an API key inside PULSE Wallet, copy any Brain ID, and run automated audits or hook checks straight from Python, n8n, or scripts using your credit balance.</p>
+          </div>
+          <div style="font-size:12px;font-family:ui-monospace,Consolas,monospace;background:#090b10;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:#cbd5e1;overflow-x:auto;">
+            POST /api/v1/inspect &bull; Header: X-API-Key: pulse_live_...
+          </div>
+        </div>
+
+        <div class="bench-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div class="sec-eyebrow">Open Source</div>
+            <h3 style="margin-bottom:6px;">Open PULSE (Local Edition)</h3>
+            <p style="font-size:13.5px;color:var(--muted);">Want to train a local predictor on your own winners &amp; flops MP4 folders using open-weight encoders? Self-host Open PULSE on GitHub &mdash; zero cloud required.</p>
+          </div>
+          <div>
+            <a class="cta-secondary" data-os="true" href="https://github.com/0sami0/pulse-open" target="_blank" rel="noreferrer" style="padding:10px 18px;font-size:13px;">
+              View Open PULSE on GitHub &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- FINAL CTA -->
     <section class="final-cta reveal">
       <h2>Ready to Audit Your Next Short?</h2>
@@ -1153,6 +1188,7 @@
   <footer>
     <div>&copy; 2026 PULSE Retention Studio</div>
     <div>
+      <a href="https://github.com/0sami0/pulse-open" target="_blank" rel="noreferrer">Open Source</a>
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Service</a>
       <a href="mailto:shilali003@gmail.com">Support</a>
