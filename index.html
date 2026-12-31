@@ -738,53 +738,71 @@
       person_profiles: 'identified_only',
       session_recording: { maskAllInputs: true }
     });
-    // Auto-forward UTM / ?cid= campaign tags into Microsoft Store ?cid= links
+    // Auto-forward UTM / ?cid= campaign tags into Microsoft Store ?cid= links (after DOM loads)
     (function () {
-      const q = new URLSearchParams(window.location.search);
-      const rawCid = q.get("cid");
-      const utmParts = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
-        .map((k) => (q.get(k) || "").trim())
-        .filter(Boolean);
-      let refSlug = "";
-      if (!rawCid && utmParts.length === 0 && document.referrer) {
-        try {
-          const host = new URL(document.referrer).hostname.replace(/^www\./, "");
-          if (host && !host.includes("github.io")) refSlug = "ref_" + host;
-        } catch {}
-      }
-      const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
-      const baseCid = clean(rawCid || utmParts.join("_") || refSlug);
+      function wireAttributionLinks() {
+        const q = new URLSearchParams(window.location.search);
+        const rawCid = q.get("cid");
+        const utmParts = ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+          .map((k) => (q.get(k) || "").trim())
+          .filter(Boolean);
+        let refSlug = "";
+        if (!rawCid && utmParts.length === 0 && document.referrer) {
+          try {
+            const host = new URL(document.referrer).hostname.replace(/^www\./, "");
+            if (host && !host.includes("github.io") && !host.includes("pulseretentionstudio.com")) {
+              refSlug = "ref_" + host;
+            }
+          } catch {}
+        }
+        const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+        const baseCid = clean(rawCid || utmParts.join("_") || refSlug);
 
-      document.querySelectorAll('a[href*="apps.microsoft.com"]').forEach((a) => {
-        const loc = a.classList.contains("nav-cta")
-          ? "navbar"
-          : a.closest(".final-cta")
-          ? "final_cta"
-          : a.closest("#earn")
-          ? "earn_section"
-          : "hero";
-        const ms_store_cid = (baseCid ? `${baseCid}_${loc}` : `landing_${loc}`).slice(0, 100);
-        try {
-          const u = new URL(a.href);
-          u.searchParams.set("cid", ms_store_cid);
-          a.href = u.toString();
-        } catch {}
-        a.dataset.cid = ms_store_cid;
-        a.addEventListener("click", () => {
-          if (window.posthog) {
-            window.posthog.capture("landing_store_cta_clicked", {
-              location: loc,
-              cid: ms_store_cid,
-            });
-          }
+        document.querySelectorAll('a[href*="apps.microsoft.com"]').forEach((a) => {
+          const sec = a.closest("section[id]");
+          const loc = a.classList.contains("nav-cta")
+            ? "navbar"
+            : a.closest(".final-cta")
+            ? "final_cta"
+            : a.closest("#earn")
+            ? "earn_section"
+            : sec && sec.id
+            ? sec.id
+            : "hero";
+          const ms_store_cid = (baseCid ? `${baseCid}_${loc}` : `landing_${loc}`).slice(0, 100);
+          try {
+            const u = new URL(a.href);
+            u.searchParams.set("cid", ms_store_cid);
+            a.href = u.toString();
+          } catch {}
+          a.dataset.cid = ms_store_cid;
+          a.addEventListener("click", () => {
+            if (window.posthog) {
+              window.posthog.capture("landing_store_cta_clicked", {
+                location: loc,
+                cid: ms_store_cid,
+              });
+            }
+          });
         });
-      });
+
+        document.querySelectorAll('a[href*="0sami0/pulse-open"]').forEach((a) => {
+          a.addEventListener("click", () => {
+            if (window.posthog) {
+              window.posthog.capture("landing_open_source_clicked", {
+                cid: baseCid || "landing",
+              });
+            }
+          });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", wireAttributionLinks, { once: true });
+      } else {
+        wireAttributionLinks();
+      }
     })();
-    document.querySelectorAll('a[href*="0sami0/pulse-open"]').forEach((a) => {
-      a.addEventListener("click", () => {
-        if (window.posthog) window.posthog.capture("landing_open_source_clicked");
-      });
-    });
   </script>
 </head>
 <body>
