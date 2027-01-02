@@ -730,6 +730,45 @@
     .vs-yes { color: var(--green) !important; font-weight: 900; }
     .vs-no { color: #ef4444 !important; opacity: 0.75; font-weight: 700; }
     .bench-foot { margin-top: 10px; font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+    .wl-link {
+      background: none; border: none; color: var(--green); font: inherit;
+      cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0;
+    }
+    .wl-link:hover { color: var(--green-hi); }
+    .wl-card {
+      max-width: 560px; margin: 0 auto 22px; padding: 18px 20px; text-align: left;
+      background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+    .wl-head { margin-bottom: 12px; }
+    .wl-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--green); background: rgba(30, 215, 96, 0.12);
+      border: 1px solid rgba(30, 215, 96, 0.3); padding: 3px 9px; border-radius: 999px; margin-bottom: 7px;
+    }
+    .wl-sub { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .wl-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wl-input {
+      flex: 1 1 220px; min-width: 0; background: #0a0c10; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 13px; font-size: 13.5px; outline: none;
+    }
+    .wl-input:focus { border-color: var(--green); }
+    .wl-btn {
+      background: var(--green); color: #000; border: none; border-radius: 10px;
+      padding: 10px 18px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .wl-btn:hover { background: var(--green-hi); }
+    .wl-btn:disabled { opacity: 0.6; cursor: wait; }
+    .wl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; }
+    .wl-mini {
+      background: none; border: none; padding: 0; font: inherit; color: var(--muted);
+      cursor: pointer; text-decoration: none;
+    }
+    .wl-mini:hover { color: var(--text); }
+    .wl-dot { color: var(--dim); }
+    .wl-status { margin-top: 8px; font-size: 12px; min-height: 16px; color: var(--green); }
+    .wl-status.err { color: var(--red); }
   </style>
   <script>
     !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted loadToolbar get_property getSessionProperty createPersonProfile opt_in_capture opt_out_capture has_opted_in_capture has_opted_out_capture clear_opt_in_out_capture debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -848,7 +887,25 @@
           See How It Works &darr;
         </a>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 18px;">No credit card required &bull; Windows 10/11 &bull; Videos deleted right after scoring &bull; macOS coming soon</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 18px;">No credit card required &bull; Windows 10/11 &bull; Videos deleted right after scoring &bull; <button type="button" id="waitlist-toggle" class="wl-link">macOS / mobile? Notify me</button></p>
+
+      <div class="wl-card" id="waitlist-card" hidden>
+        <div class="wl-head">
+          <span class="wl-badge" id="wl-badge">macOS Waitlist</span>
+          <span class="wl-sub" id="wl-sub">PULSE desktop is Windows-only right now. Drop your email for early Mac access &mdash; or grab the free Blueprint immediately.</span>
+        </div>
+        <form id="wl-form" class="wl-form" autocomplete="on">
+          <input type="email" id="wl-email" class="wl-input" placeholder="you@email.com" required maxlength="254" aria-label="Email address" />
+          <input type="text" id="wl-hp" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true" />
+          <button type="submit" id="wl-btn" class="wl-btn">Notify Me</button>
+        </form>
+        <div class="wl-actions">
+          <button type="button" id="wl-copy" class="wl-mini">Copy Windows Store Link</button>
+          <span class="wl-dot">&bull;</span>
+          <a href="https://shilali4.gumroad.com/l/cpkych" id="wl-blueprint" class="wl-mini" target="_blank" rel="noreferrer">Free R.S.O. Blueprint (PDF) &rarr;</a>
+        </div>
+        <div id="wl-status" class="wl-status" role="status" aria-live="polite"></div>
+      </div>
       <div class="trust-strip">
         <span><b>Multiple</b> Verified Niche Models</span>
         <span>&bull;</span>
@@ -1456,6 +1513,127 @@
       const el = document.getElementById(id);
       if (el) secIo.observe(el);
     });
+  </script>
+
+  <script>
+    (function () {
+      const SB_URL = "https://asgyqyeyhtjegzenhzph.supabase.co";
+      const SB_KEY = "sb_publishable__HKrMkE22ePP4gia-daMow_2ntqNgoF";
+      const STORE_URL = "https://apps.microsoft.com/detail/9N23KB7XBZ5X";
+      const ua = navigator.userAgent || "";
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+      const isMac = !isMobile && /Macintosh|Mac OS X/i.test(ua);
+      const isLinux = !isMobile && !isMac && /Linux/i.test(ua);
+      const platform = isMobile ? "mobile" : isMac ? "mac" : isLinux ? "linux" : "mac";
+
+      const q = new URLSearchParams(window.location.search);
+      const wlCid = (q.get("cid") || q.get("utm_source") || "landing").slice(0, 100);
+
+      const card = document.getElementById("waitlist-card");
+      const toggle = document.getElementById("waitlist-toggle");
+      const badge = document.getElementById("wl-badge");
+      const sub = document.getElementById("wl-sub");
+      const form = document.getElementById("wl-form");
+      const emailEl = document.getElementById("wl-email");
+      const hpEl = document.getElementById("wl-hp");
+      const btn = document.getElementById("wl-btn");
+      const statusEl = document.getElementById("wl-status");
+      const copyBtn = document.getElementById("wl-copy");
+      const bpLink = document.getElementById("wl-blueprint");
+      if (!card || !form) return;
+
+      if (isMobile) {
+        badge.textContent = "On Your Phone?";
+        sub.textContent = "PULSE runs on Windows 10/11 (Mac coming soon). Drop your email for launch updates or copy the Store link for your PC.";
+        btn.textContent = "Save My Spot";
+        card.hidden = false;
+      } else if (isMac) {
+        badge.textContent = "macOS Beta Waitlist";
+        sub.textContent = "PULSE is Windows-only right now. Drop your email and we will notify you first when the macOS build drops.";
+        btn.textContent = "Join Mac Waitlist";
+        card.hidden = false;
+      } else if (isLinux) {
+        badge.textContent = "Mac / Linux Waitlist";
+        sub.textContent = "PULSE Studio is Windows-only right now (or run Open PULSE locally on Linux). Drop your email for updates.";
+        btn.textContent = "Notify Me";
+      }
+
+      if (toggle) {
+        toggle.addEventListener("click", () => {
+          card.hidden = !card.hidden;
+          if (!card.hidden) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            emailEl.focus();
+            if (window.posthog) window.posthog.capture("landing_waitlist_opened", { platform, cid: wlCid });
+          }
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const urlWithCid = `${STORE_URL}?cid=${encodeURIComponent(wlCid + "_copy")}`;
+          try {
+            await navigator.clipboard.writeText(urlWithCid);
+            copyBtn.textContent = "Store Link Copied!";
+          } catch {
+            copyBtn.textContent = "Copy failed - tap Microsoft Store button";
+          }
+          if (window.posthog) window.posthog.capture("landing_copy_store_link", { platform, cid: wlCid });
+          setTimeout(() => { copyBtn.textContent = "Copy Windows Store Link"; }, 2500);
+        });
+      }
+
+      if (bpLink) {
+        bpLink.addEventListener("click", () => {
+          if (window.posthog) window.posthog.capture("landing_blueprint_clicked", { platform, cid: wlCid, location: "waitlist_card" });
+        });
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (hpEl && hpEl.value) {
+          statusEl.className = "wl-status";
+          statusEl.textContent = "You're on the list!";
+          form.reset();
+          return;
+        }
+        const email = (emailEl.value || "").trim().toLowerCase();
+        if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          statusEl.className = "wl-status err";
+          statusEl.textContent = "Please enter a valid email address.";
+          return;
+        }
+        btn.disabled = true;
+        statusEl.className = "wl-status";
+        statusEl.textContent = "Saving...";
+        try {
+          const r = await fetch(`${SB_URL}/rest/v1/waitlist_signups`, {
+            method: "POST",
+            headers: {
+              "apikey": SB_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal",
+            },
+            body: JSON.stringify({ email, platform, cid: wlCid }),
+          });
+          if (r.ok) {
+            statusEl.textContent = "You're on the list! We'll only email you when it's ready.";
+            form.reset();
+            if (window.posthog) window.posthog.capture("landing_waitlist_submitted", { platform, cid: wlCid, duplicate: false });
+          } else if (r.status === 409) {
+            statusEl.textContent = "You're already on the list for " + platform + "!";
+            if (window.posthog) window.posthog.capture("landing_waitlist_submitted", { platform, cid: wlCid, duplicate: true });
+          } else {
+            throw new Error("HTTP " + r.status);
+          }
+        } catch (err) {
+          statusEl.className = "wl-status err";
+          statusEl.textContent = "Could not save right now. Try again or email support@pulseretentionstudio.com.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
   </script>
 </body>
 </html>
