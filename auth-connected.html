@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signed In &mdash; PULSE Retention Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; background: #09090b; color: #fafafa; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .card { width: 100%; max-width: 440px; padding: 36px 32px; border-radius: 20px; background: #121212; border: 1px solid #242424; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+    .badge { width: 52px; height: 52px; border-radius: 999px; background: rgba(30,215,96,.14); border: 1px solid rgba(30,215,96,.4); color: #1ED760; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin-bottom: 18px; }
+    h1 { font-size: 21px; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.02em; }
+    p { font-size: 13px; color: #a1a1aa; line-height: 1.6; margin: 0 0 24px; }
+    .btn { display: inline-block; padding: 11px 26px; border-radius: 999px; background: #1ED760; color: #000; font-weight: 800; font-size: 13px; text-decoration: none; }
+    .btn:hover { background: #3be477; }
+    .hint { margin-top: 16px; font-size: 11px; color: #71717a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">&#10003;</div>
+    <h1>Signed In to PULSE!</h1>
+    <p>Returning to PULSE Retention Studio now...</p>
+    <a id="btn" class="btn" href="retentionlab://auth/callback">Open PULSE Retention Studio</a>
+    <div class="hint">You can close this browser tab anytime.</div>
+  </div>
+  <script>
+    const deepLink = "retentionlab://auth/callback" + (window.location.search || "") + (window.location.hash || "");
+    document.getElementById("btn").href = deepLink;
+    setTimeout(() => { window.location.href = deepLink; }, 250);
+  </script>
+</body>
+</html>
